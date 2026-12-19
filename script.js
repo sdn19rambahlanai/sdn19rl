@@ -345,6 +345,68 @@ function tampilkanTestimoni() {
   sec.style.display = "";
 }
 
+
+// ---------------------------------------------------------
+// 4b. KALENDER AKADEMIK OTOMATIS
+//     - memilih tahun ajaran & semester sesuai tanggal hari ini
+//     - menandai kegiatan yang SEDANG BERLANGSUNG
+//     Catatan: mulai Juli 2027 perlu data Tahun Pelajaran 2027/2028.
+// ---------------------------------------------------------
+const BULAN = {
+  januari:0, jan:0, februari:1, feb:1, maret:2, mar:2, april:3, apr:3, mei:4,
+  juni:5, jun:5, juli:6, jul:6, agustus:7, agu:7, agt:7, september:8, sep:8,
+  oktober:9, okt:9, november:10, nov:10, desember:11, des:11
+};
+
+// Ubah teks tanggal ("14 – 18 Desember 2026", "22 Des 2025 – 3 Jan 2026")
+// menjadi [mulai, selesai]. Teks yang hanya bulan (tanpa tanggal) -> null.
+function bacaRentang(teks) {
+  const bagian = teks.replace(/\u2013|\u2014/g, "-").split("-").map(x => x.trim());
+  const baca = (t, bulanCad, tahunCad) => {
+    const m = t.toLowerCase().match(/^(\d{1,2})(?:\s+([a-z]+))?(?:\s+(\d{4}))?$/);
+    if (!m) return null;
+    const bln = m[2] ? BULAN[m[2]] : bulanCad;
+    const thn = m[3] ? +m[3] : tahunCad;
+    if (bln === undefined || !thn) return null;
+    return { d: +m[1], b: bln, y: thn };
+  };
+  const tahunAkhir = (teks.match(/(\d{4})\s*$/) || [])[1];
+  if (!tahunAkhir) return null;
+  const akhirTeks = bagian[bagian.length - 1];
+  const akhir = baca(akhirTeks, undefined, +tahunAkhir);
+  if (!akhir) return null;
+  let awal = akhir;
+  if (bagian.length > 1) {
+    awal = baca(bagian[0], akhir.b, akhir.y) || akhir;
+    if (new Date(awal.y, awal.b, awal.d) > new Date(akhir.y, akhir.b, akhir.d)) {
+      awal = { d: awal.d, b: awal.b, y: awal.y - 1 };
+    }
+  }
+  return [new Date(awal.y, awal.b, awal.d), new Date(akhir.y, akhir.b, akhir.d, 23, 59, 59)];
+}
+
+function kalenderOtomatis() {
+  if (!document.getElementById("tp1") || typeof showTP !== "function") return;
+  const now = new Date();
+  const ganjil = now.getMonth() >= 6;            // Juli–Desember = ganjil
+  const tp2 = now >= new Date(2026, 6, 1);       // mulai Juli 2026 = TP 2026/2027
+  showTP(tp2 ? 2 : 1);
+  if (tp2) showSem27(ganjil ? 1 : 2); else showSem(ganjil ? 1 : 2);
+
+  document.querySelectorAll(".kaldik-card").forEach(card => {
+    const el = card.querySelector(".kaldik-date");
+    if (!el) return;
+    const r = bacaRentang(el.textContent.trim());
+    if (r && now >= r[0] && now <= r[1] && !el.querySelector(".kaldik-now")) {
+      const b = document.createElement("span");
+      b.className = "kaldik-now";
+      b.textContent = "Sedang berlangsung";
+      el.appendChild(b);
+      card.classList.add("kaldik-aktif");
+    }
+  });
+}
+
 // ---------------------------------------------------------
 // 5. JALANKAN
 // ---------------------------------------------------------
@@ -357,4 +419,5 @@ document.addEventListener("DOMContentLoaded", () => {
   pasangBerita();
   pasangGaleri();
   tampilkanTestimoni();
+  kalenderOtomatis();
 });
