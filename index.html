@@ -42,7 +42,7 @@
     --rebung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 14 12 0 24 14Z' fill='%23F0B323'/%3E%3Cpath d='M7 14 12 6 17 14Z' fill='%23B02A20'/%3E%3C/svg%3E");
   }
 
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 78px; }
 
   body {
     font-family: 'Lexend', system-ui, sans-serif;
@@ -1017,8 +1017,9 @@
 
   /* ── SCROLL ANIMATIONS ── */
   .reveal {
-    opacity: 0; transform: translateY(30px);
-    transition: opacity .6s ease, transform .6s ease;
+    opacity: 0; transform: translateY(44px);
+    transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+    will-change: opacity, transform;
   }
   .reveal.visible { opacity: 1; transform: translateY(0); }
 
@@ -1085,6 +1086,21 @@
   .sambutan-role { line-height: 1.5; }
   .sambutan-name, .sambutan-role { text-wrap: balance; }
   @media (min-width: 1025px) { .sambutan-name, .sambutan-role { white-space: nowrap; } }
+  /* ── EFEK SCROLL HALUS ── */
+  .nav-inner { transition: height .3s ease; }
+  nav.scrolled .nav-inner { height: 60px; }
+  .scroll-progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; z-index: 1100;
+    background: linear-gradient(90deg, var(--yellow), var(--merah)); transform: scaleX(0); transform-origin: 0 50%; }
+  .to-top { position: fixed; left: 14px; bottom: 14px; z-index: 900; width: 44px; height: 44px; border-radius: 50%;
+    border: 0; cursor: pointer; background: var(--blue); color: #fff; font-size: 20px; line-height: 1;
+    box-shadow: 0 4px 14px rgba(0,0,0,.28); opacity: 0; transform: translateY(16px); pointer-events: none;
+    transition: opacity .3s ease, transform .3s ease, background-color .2s; }
+  .to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top:hover { background: var(--merah); }
+  @media (min-width: 941px) { .to-top { left: auto; right: 24px; bottom: 24px; } }
+  .hero-dots { will-change: transform; }
+  .hero-card { will-change: transform; }
+  .ekskul-card, .berita-card, .galeri-item, .guru-card, .profil-card { transition-timing-function: cubic-bezier(.22,1,.36,1); }
 </style>
 </head>
 <body>
@@ -2314,6 +2330,6 @@
     });
   });
 </script>
- <script src="script.js?v=20261218"></script>
+ <script src="script.js?v=20261219"></script>
 </body>
 </html>

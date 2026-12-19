@@ -408,6 +408,74 @@ function kalenderOtomatis() {
 }
 
 // ---------------------------------------------------------
+// 4c. EFEK SCROLL HALUS
+//     progress bar, navbar mengecil, tombol ke atas,
+//     parallax ringan di hero, angka statistik menghitung naik
+// ---------------------------------------------------------
+function efekHalus() {
+  const kurangiGerak = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const bar = document.createElement("div");
+  bar.className = "scroll-progress";
+  bar.setAttribute("aria-hidden", "true");
+  document.body.appendChild(bar);
+
+  const atas = document.createElement("button");
+  atas.className = "to-top";
+  atas.type = "button";
+  atas.setAttribute("aria-label", "Kembali ke atas");
+  atas.textContent = "\u2191";
+  atas.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.body.appendChild(atas);
+
+  const nav = document.getElementById("navbar");
+  const dots = document.querySelector(".hero-dots");
+  const kartu = document.querySelector(".hero-card");
+  let tunggu = false;
+
+  function perbarui() {
+    tunggu = false;
+    const y = window.scrollY;
+    const maks = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = "scaleX(" + (maks > 0 ? Math.min(y / maks, 1) : 0) + ")";
+    if (nav) nav.classList.toggle("scrolled", y > 40);
+    atas.classList.toggle("show", y > 600);
+    if (!kurangiGerak && y < window.innerHeight * 1.2) {
+      if (dots) dots.style.transform = "translateY(" + (y * 0.15) + "px)";
+      if (kartu && window.innerWidth > 768) kartu.style.transform = "translateY(" + (y * -0.05) + "px)";
+    }
+  }
+  window.addEventListener("scroll", () => {
+    if (!tunggu) { tunggu = true; requestAnimationFrame(perbarui); }
+  }, { passive: true });
+  perbarui();
+
+  // Angka statistik: hitung naik saat terlihat
+  if (kurangiGerak) return;
+  document.querySelectorAll(".hero-stat-num").forEach(el => {
+    const m = el.textContent.trim().match(/^(\d+)(\D*)$/);
+    if (!m) return;
+    const target = +m[1], akhiran = m[2];
+    let jalan = false;
+    const mulai = () => {
+      if (jalan) return; jalan = true;
+      const t0 = performance.now(), dur = 1400;
+      (function langkah(t) {
+        const k = Math.min((t - t0) / dur, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3))) + (k < 1 ? "" : akhiran);
+        if (k < 1) requestAnimationFrame(langkah);
+      })(t0);
+    };
+    el.textContent = "0";
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { mulai(); io.disconnect(); } }, { threshold: .6 });
+      io.observe(el);
+    } else { el.textContent = m[0]; }
+    setTimeout(() => { if (!jalan) mulai(); }, 4000); // cadangan
+  });
+}
+
+// ---------------------------------------------------------
 // 5. JALANKAN
 // ---------------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
@@ -420,4 +488,5 @@ document.addEventListener("DOMContentLoaded", () => {
   pasangGaleri();
   tampilkanTestimoni();
   kalenderOtomatis();
+  efekHalus();
 });
