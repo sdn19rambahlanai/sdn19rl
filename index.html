@@ -1079,6 +1079,12 @@
     .hero-stat-num { font-size: 24px; }
     .hero-stat-label { font-size: 9.5px; letter-spacing: .2px; }
   }
+  /* plat nama kepala sekolah: rata tengah, tiap baris satu baris di layar lebar */
+  .sambutan-name-plate { align-self: stretch; max-width: 380px; }
+  .sambutan-name { font-family: 'Young Serif', Georgia, serif; font-weight: 400; font-size: 18px; line-height: 1.3; }
+  .sambutan-role { line-height: 1.5; }
+  .sambutan-name, .sambutan-role { text-wrap: balance; }
+  @media (min-width: 1025px) { .sambutan-name, .sambutan-role { white-space: nowrap; } }
 </style>
 </head>
 <body>
@@ -1223,8 +1229,8 @@
     <div class="sambutan-wrap">
       <div class="sambutan-photo-col reveal">
         <div class="sambutan-avatar">👩‍💼</div>
-        <div class="sambutan-name-plate" style="width:200px;">
-          <div class="sambutan-name">Helmi Hotnida,S.Pd.SD</div>
+        <div class="sambutan-name-plate">
+          <div class="sambutan-name">Helmi Hotnida, S.Pd.SD</div>
           <div class="sambutan-role">Kepala SDN 19 Rambah Lanai</div>
           <div class="sambutan-role" style="margin-top:4px;"><span>Kec. Padang Gelugur, Kab. Pasaman</span></div>
         </div>
@@ -1257,7 +1263,7 @@
             Wassalamu'alaikum Warahmatullahi Wabarakatuh.
           </p>
           <p style="margin-top:16px;font-weight:800;color:var(--gray-800);">
-            Helmi Hotnida,S.Pd.SD<br>
+            Helmi Hotnida, S.Pd.SD<br>
             <span style="font-size:13px;font-weight:600;color:var(--gray-600);">Kepala SDN 19 Rambah Lanai</span>
           </p>
         </div>
@@ -1352,7 +1358,7 @@
       <div class="guru-card kepala reveal" style="width:220px;">
         <div class="guru-avatar avatar-gold">👩‍💼</div>
         <div class="guru-role-badge badge-gold">Kepala Sekolah</div>
-        <div class="guru-name">Helmi Hotnida,S.Pd.SD</div>
+        <div class="guru-name">Helmi Hotnida, S.Pd.SD</div>
         <div class="guru-sub">Kepala SDN 19 Rambah Lanai</div>
       </div>
     </div>
